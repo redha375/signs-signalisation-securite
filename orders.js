@@ -25,7 +25,7 @@ async function saveForm(kind,e){
  e.preventDefault();const p=kind==='study'?'s_':'f_', form=e.currentTarget, err=$(p+'err'), box=$(p+'ok');err.textContent='';
  if(!form.reportValidity())return;
  if(!window.validPhone($(p+'phone').value)){err.textContent=text('رقم الهاتف غير صحيح.','Numéro de téléphone invalide.');return;}
- if(kind==='fab'&&!document.querySelector('.pcode:checked')){err.textContent=text('اختر منتجًا واحدًا على الأقل.','Sélectionnez au moins un produit.');return;}
+ if(kind==='fab'&&!document.querySelector('.pcode:checked')){err.textContent=text('اختر لافتة واحدة على الأقل.','Choisissez au moins un panneau.');return;}
  const btn=form.querySelector('button[type=submit]');const origLabel=btn.textContent;btn.disabled=true;btn.textContent=text('جارٍ التسجيل…','Enregistrement en cours…');
  // Keep one id across uncertain retries in this page; no duplicate order after a timeout.
  let pending=form._pending;

@@ -114,6 +114,12 @@ button{cursor:pointer;font:inherit;border:1px solid var(--line);border-radius:12
 .fab-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;border:1px solid var(--line);background:#fbfdfb;border-radius:16px;padding:18px;margin-top:16px}
 .fab-row label{margin-top:0}
 .fab-row .qty{max-width:110px}
+.fab-row .fab-remove{grid-column:1/-1;justify-self:end;background:#fff;border:1px solid var(--line);color:#b3261e;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:13.5px}
+.fab-row .fab-remove:disabled{opacity:.45;cursor:default}
+.fab-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 4px}
+#fabAdd{border:1px solid var(--line);background:#fff;color:var(--green-900);border-radius:999px;padding:11px 18px;font-weight:800;font-size:15px;cursor:pointer}
+#fabAdd:hover{background:#e9f4ec}
+.fab-hint{color:var(--mut);font-size:13.5px}
 [hidden]{display:none!important}
 
 /* v2 */
