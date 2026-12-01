@@ -8,20 +8,20 @@ var I18N = {
  ar: {
   studyTitle:"طلب دراسة", fabTitle:"طلب صناعة لافتات",
   waStudy:"إرسال عبر واتساب — دراسة", waFab:"إرسال عبر واتساب — صناعة",
-  mailStudy:"أو بالبريد", success:"تم تجهيز طلبك. نُسخ الملخص وسيُفتح واتساب/البريد للإرسال. لا التزام سعري قبل المعاينة.",
+  mailStudy:"أو بالبريد", success:"تم تجهيز طلبك. احتفظ بمرجع الطلب لمتابعة حالته.",
   errReq:"املأ الاسم والهاتف على الأقل.",
   errPhone:"رقم الهاتف غير صحيح (8 أرقام على الأقل).",
   errFab:"اختر منتجًا واحدًا على الأقل للصناعة.",
-  product:"المنتج", qty:"الكمية", material:"الخامة", version:"النسخة", dims:"المقاس المقترح (يُؤكد بعد المعاينة)"
+  product:"المنتج", qty:"الكمية", material:"الخامة", version:"النسخة", dims:"المقاس المطلوب (سم)"
  },
  fr: {
   studyTitle:"Demande d'étude", fabTitle:"Demande de fabrication",
   waStudy:"Envoyer via WhatsApp — Étude", waFab:"Envoyer via WhatsApp — Fabrication",
-  mailStudy:"ou par e-mail", success:"Demande prête. Résumé copié, WhatsApp/e-mail va s'ouvrir. Aucun prix avant visite.",
+  mailStudy:"ou par e-mail", success:"Demande prête. Conservez votre référence pour suivre la commande.",
   errReq:"Remplissez nom et téléphone au minimum.",
   errPhone:"Numéro invalide (8 chiffres min.).",
   errFab:"Choisissez au moins un produit.",
-  product:"Produit", qty:"Qté", material:"Matière", version:"Version", dims:"Dimension proposée (confirmée après visite)"
+  product:"Produit", qty:"Qté", material:"Matière", version:"Version", dims:"Dimension demandée (cm)"
  }
 };
 var LANG="ar";
@@ -31,7 +31,7 @@ function setLang(l){LANG=l;document.documentElement.lang=l;document.documentElem
 function applyI18n(){document.querySelectorAll("[data-ar-label], [data-fr-label]").forEach(function(el){var a=el.getAttribute("data-ar-label"),f=el.getAttribute("data-fr-label");if(a&&f){var v=LANG==="ar"?a:f;el.setAttribute("aria-label",v);if(el.placeholder!==undefined)el.placeholder=v}});document.querySelectorAll("[data-i18n], [data-ar][data-fr]").forEach(function(el){var k=el.getAttribute("data-i18n");var a=el.getAttribute("data-ar");var f=el.getAttribute("data-fr");if(a&&f) el.textContent=(LANG==="ar"?a:f);else if(I18N[LANG][k]) el.textContent=I18N[LANG][k]})}
 function val(id){return document.getElementById(id).value.trim()}
 function risksSummary(){var out=[];document.querySelectorAll("input[name=risk]:checked").forEach(function(c){out.push(c.value)});return out.join(", ")}
-function fabLines(){var rows=[];document.querySelectorAll(".fab-row").forEach(function(r){var cb=r.querySelector(".pcode");if(!cb.checked)return;var q=r.querySelector(".qty").value||"1";var m=r.querySelector(".material").value;var v=r.querySelector(".version").value;var d=r.querySelector(".dims").value||"—";rows.push("- "+cb.value+" | "+t("qty")+": "+q+" | "+t("material")+": "+m+" | "+t("version")+": "+v+" | "+t("dims")+": "+d)});return rows}
+function fabLines(){var rows=[];var product=document.getElementById("f_product_code");if(product){var row=product.closest(".fab-row");if(row){var hidden=row.querySelector(".pcode");if(hidden){hidden.value=product.value;hidden.checked=!!product.value;}}}document.querySelectorAll(".fab-row").forEach(function(r){var cb=r.querySelector(".pcode");if(!cb.checked)return;var q=r.querySelector(".qty").value||"1";var m=r.querySelector(".material").value;var v=r.querySelector(".version").value;var d=r.querySelector(".dims").value||"—";rows.push("- "+cb.value+" | "+t("qty")+": "+q+" | "+t("material")+": "+m+" | "+t("version")+": "+v+" | "+t("dims")+": "+d)});return rows}
 function buildMsg(kind){
  var lines=[];
  if(kind==="study"){
@@ -58,7 +58,7 @@ function buildMsg(kind){
   lines.push("ملاحظات / Notes: "+(val("f_notes")||"—"));
  }
  lines.push("—");
- lines.push(LANG==="ar"?"المقاس والخامة والتغذية تثبت بعد معاينة الموقع. يقدم عرض مفصل بعد المعاينة.":"Dimension, matière et alimentation fixées après visite. Devis détaillé après visite.");
+ lines.push(LANG==="ar"?"تُؤكَّد الخامة والمقاس والسعر عند تأكيد الطلب.":"La matière, la dimension et le prix sont confirmés à la validation de la commande.");
  return lines.join("\n");
 }
 function validPhone(p){return p.replace(/\D/g,"").length>=8}
@@ -66,9 +66,9 @@ function updateFabSummary(){
  var box=document.getElementById("fabSummary");if(!box)return;
  var rows=fabLines();var total=0;
  document.querySelectorAll(".fab-row").forEach(function(r){var cb=r.querySelector(".pcode");if(!cb||!cb.checked)return;total+=parseInt(r.querySelector(".qty").value||"0",10)||0;});
- if(!rows.length){box.textContent=LANG==="ar"?"اختر منتجات للصناعة لعرض الملخص هنا.":"Choisissez des produits pour afficher le résumé.";return;}
+ if(!rows.length){box.textContent=LANG==="ar"?"اختر لافتة واحدة أولًا.":"Choisissez d'abord un panneau.";return;}
  box.innerHTML="";
- var h=document.createElement("strong");h.textContent=LANG==="ar"?"ملخص الصناعة — غير نهائي قبل المعاينة":"Résumé fabrication — non définitif avant visite";box.append(h);
+ var h=document.createElement("strong");h.textContent=LANG==="ar"?"ملخص الطلب":"Résumé de la commande";box.append(h);
  rows.forEach(function(r){var d=document.createElement("div");d.textContent=r;box.append(d);});
  var foot=document.createElement("div");foot.textContent=(LANG==="ar"?"المجموع التقديري: ":"Total estimé : ")+total;box.append(foot);
 }
@@ -90,7 +90,7 @@ function filterCatalog(){
 document.addEventListener("DOMContentLoaded",function(){
  document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang-btn"));updateFabSummary();filterCatalog();})});setLang("ar");
  var fabLinesEl=document.getElementById("fabLines");
- if(fabLinesEl){fabLinesEl.addEventListener("change",updateFabSummary);fabLinesEl.addEventListener("input",updateFabSummary);updateFabSummary();}
+ if(fabLinesEl){fabLinesEl.addEventListener("change",updateFabSummary);fabLinesEl.addEventListener("input",updateFabSummary);var product=document.getElementById("f_product_code");if(product){product.addEventListener("change",updateFabSummary);product.addEventListener("input",updateFabSummary);}updateFabSummary();}
  var search=document.getElementById("catalogSearch");
  if(search){search.addEventListener("input",filterCatalog);}
  document.querySelectorAll(".catalog-filters button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll(".catalog-filters button").forEach(function(x){x.classList.toggle("on",x===b)});filterCatalog();});});
