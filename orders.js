@@ -23,9 +23,10 @@ function showReceipt(box,ref){
 }
 async function saveForm(kind,e){
  e.preventDefault();const p=kind==='study'?'s_':'f_', form=e.currentTarget, err=$(p+'err'), box=$(p+'ok');err.textContent='';
- if(!form.reportValidity())return;
- if(!window.validPhone($(p+'phone').value)){err.textContent=text('رقم الهاتف غير صحيح.','Numéro de téléphone invalide.');return;}
- if(kind==='fab'&&!document.querySelector('.pcode:checked')){err.textContent=text('اختر لافتة واحدة على الأقل.','Choisissez au moins un panneau.');return;}
+ const missing=['company','phone','wilaya'].map(k=>form.querySelector('#'+p+k)).find(el=>el&&!el.value.trim());
+ if(missing){err.textContent=text('املأ الشركة والهاتف والولاية قبل التسجيل.','Remplissez entreprise, téléphone et wilaya avant d\u2019enregistrer.');missing.focus();missing.scrollIntoView({block:'center'});return;}
+ if(!window.validPhone($(p+'phone').value)){err.textContent=text('رقم الهاتف غير صحيح.','Numéro de téléphone invalide.');const ph=$(p+'phone');ph.focus();ph.scrollIntoView({block:'center'});return;}
+ if(kind==='fab'&&!document.querySelector('.pcode:checked')){err.textContent=text('اختر لافتة واحدة على الأقل.','Choisissez au moins un panneau.');const sel=document.querySelector('.fab-row .product-select')||$('f_product_code');if(sel){sel.focus();sel.scrollIntoView({block:'center'});}return;}
  const btn=form.querySelector('button[type=submit]');const origLabel=btn.textContent;btn.disabled=true;btn.textContent=text('جارٍ التسجيل…','Enregistrement en cours…');
  // Keep one id across uncertain retries in this page; no duplicate order after a timeout.
  let pending=form._pending;

@@ -172,7 +172,7 @@
 </section>
 <h2 data-ar="طلب دراسة (اختياري)" data-fr="Demande d’étude (optionnelle)" id="study">طلب دراسة (اختياري)</h2>
 <p class="sub" data-ar="يساعدنا على تحديد اللافتات المناسبة قبل الطلب." data-fr="Ces informations nous aident à identifier les panneaux adaptés avant la commande.">يساعدنا على تحديد اللافتات المناسبة قبل الطلب.</p>
-<form id="formStudy">
+<form id="formStudy" novalidate>
 <div class="frow"><div><label data-ar="الشركة / الاسم *" data-fr="Entreprise / Nom *" for="s_company">الشركة / الاسم *</label><input id="s_company" name="company" autocomplete="organization" required=""/></div>
 <div><label data-ar="الهاتف *" data-fr="Téléphone *" for="s_phone">الهاتف *</label><input id="s_phone" name="phone" autocomplete="tel" inputmode="tel" required=""/></div>
 <div><label data-ar="الولاية *" data-fr="Wilaya *" for="s_wilaya">الولاية *</label><input id="s_wilaya" required=""/></div>
@@ -188,7 +188,7 @@
 </form>
 <h2 data-ar="طلب صناعة" data-fr="Demande de fabrication" id="fab">طلب صناعة</h2>
 <p class="sub" data-ar="اختر لافتة واحدة أو أكثر في الطلب نفسه، وحدّد لكل لافتة الكمية والخامة والنسخة والمقاس." data-fr="Choisissez un ou plusieurs panneaux dans la même demande, avec quantité, matière, version et dimension pour chacun.">اختر لافتة واحدة أو أكثر في الطلب نفسه، وحدّد لكل لافتة الكمية والخامة والنسخة والمقاس.</p>
-<form id="formFab">
+<form id="formFab" novalidate>
 <div class="frow"><div><label data-ar="الشركة / الاسم *" data-fr="Entreprise / Nom *" for="f_company">الشركة / الاسم *</label><input id="f_company" name="company" autocomplete="organization" required=""/></div>
 <div><label data-ar="الهاتف *" data-fr="Téléphone *" for="f_phone">الهاتف *</label><input id="f_phone" name="phone" autocomplete="tel" inputmode="tel" required=""/></div>
 <div><label data-ar="الولاية *" data-fr="Wilaya *" for="f_wilaya">الولاية *</label><input id="f_wilaya" required=""/></div>
@@ -251,6 +251,9 @@ document.addEventListener('click',function(e){
 });
 d.addEventListener('click',function(e){ if(e.target===d){ d.close?d.close():d.removeAttribute('open'); } });
 })();
+</script>
+<script>
+(function(){setTimeout(function(){["formStudy","formFab"].forEach(function(fid){var f=document.getElementById(fid);if(!f)return;var b=f.querySelector("button[data-online-submit]");if(!b||!b.disabled)return;var err=f.querySelector(".err");if(err&&!err.textContent)err.textContent=document.documentElement.lang==="fr"?"Enregistrement en ligne indisponible. Utilisez WhatsApp ou l'e-mail ci-dessous.":"التسجيل الإلكتروني غير متاح حاليًا. استعمل واتساب أو البريد أسفله للطلب.";});},12000);})();
 </script>
 <script src="script.js"></script><script type="module" src="orders.js"></script>
 </body></html>
