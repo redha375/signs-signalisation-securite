@@ -85,6 +85,7 @@ tr:nth-child(even) td{background:#f7fbf8}
 .prod h3{margin:10px 0 6px;font-size:18px;color:var(--ink)}
 .prod p{color:var(--mut);line-height:1.7;margin:6px 0 10px;font-size:14.5px}
 .tag{display:inline-block;border:1.5px solid var(--green);color:var(--green);border-radius:999px;padding:3px 10px;font-size:12px;margin:2px;font-weight:700}
+.tag.warn{border-color:#b3261e;color:#b3261e;background:#fdecea}
 
 /* forms */
 form{background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:var(--shadow);margin:18px 0}

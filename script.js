@@ -1,4 +1,4 @@
-// ====== CONFIRMED CONTACT — Guelloula Redha, Médéa (see README.md) ======
+// ====== CONFIRMED CONTACT — Signalisation Sécurité, Médéa ======
 // Activity: صنع اللافتات الضوئية، لوحات إشهارية و ملصقات — CNRC 105513
 var WHATSAPP_NUMBER = "213792406991"; // without + or 00
 var CONTACT_EMAIL = "rguelloula@gmail.com";
