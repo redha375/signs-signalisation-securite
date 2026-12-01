@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owner() {
+   return request.auth != null && request.auth.token.email == 'rguelloula@gmail.com'
+    && request.auth.token.email_verified == true
+    && request.auth.token.firebase.sign_in_provider == 'google.com';
+  }
+  function validStatus(s) { return s in ['new','contacted','visited','quoted','in_production','delivered']; }
+  function validRef(id) { return id.matches('^(ET|FB)-[a-f0-9]{48}$'); }
+  match /requests/{id} {
+   allow read: if owner();
+   allow create: if request.auth != null && validRef(id)
+    && request.resource.data.keys().hasOnly(['reference','type','created_at','created_by','status','details'])
+    && request.resource.data.keys().hasAll(['reference','type','created_at','created_by','status','details'])
+    && request.resource.data.reference == id
+    && request.resource.data.type in ['study','fabrication']
+    && ((request.resource.data.type == 'study' && id.matches('^ET-.*')) || (request.resource.data.type == 'fabrication' && id.matches('^FB-.*')))
+    && request.resource.data.created_by == request.auth.uid
+    && request.resource.data.status == 'new'
+    && request.resource.data.created_at == request.time
+    && request.resource.data.details is string && request.resource.data.details.size() < 20000
+    && getAfter(/databases/$(database)/documents/tracking/$(id)).data.status == 'new'
+    && getAfter(/databases/$(database)/documents/tracking/$(id)).data.created_by == request.auth.uid;
+   allow update: if owner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && validStatus(request.resource.data.status)
+    && getAfter(/databases/$(database)/documents/tracking/$(id)).data.status == request.resource.data.status;
+   allow delete: if owner();
+  }
+  // This collection contains status ONLY, no customer names, phones, notes or order lines.
+  // The 192-bit unpredictable reference is a bearer capability; listing is denied server-side.
+  match /tracking/{id} {
+   allow get: if validRef(id);
+   allow list: if owner();
+   allow create: if request.auth != null && validRef(id)
+    && request.resource.data.keys().hasOnly(['status','type','created_at','created_by'])
+    && request.resource.data.keys().hasAll(['status','type','created_at','created_by'])
+    && request.resource.data.status == 'new' && request.resource.data.created_at == request.time
+    && request.resource.data.created_by == request.auth.uid
+    && !exists(/databases/$(database)/documents/requests/$(id))
+    && getAfter(/databases/$(database)/documents/requests/$(id)).data.created_by == request.auth.uid
+    && getAfter(/databases/$(database)/documents/requests/$(id)).data.type == request.resource.data.type;
+   allow update: if owner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && validStatus(request.resource.data.status)
+    && getAfter(/databases/$(database)/documents/requests/$(id)).data.status == request.resource.data.status;
+   allow delete: if owner();
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}

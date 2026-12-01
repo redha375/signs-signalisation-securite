@@ -36,3 +36,9 @@ button.cta:hover{background:#ffd83d}
 footer{text-align:center;color:var(--mut);padding:30px 16px;line-height:1.8}
 .ok{color:var(--green);font-weight:700}.err{color:#b3261e;font-weight:700;font-size:14px}
 @media(max-width:640px){.hero h1{font-size:25px}nav a{font-size:13px}}
+input[type=checkbox]{width:auto;accent-color:var(--green)}
+button:disabled{opacity:.5;cursor:wait}
+#tracking{scroll-margin-top:120px;margin-block:32px}#trackForm{display:grid;gap:12px}#trackForm button{justify-self:start}
+.ok:empty,.err:empty{display:none}.ok:not(:empty){padding:18px;background:#e8f5e9;border-radius:12px;margin-block:16px}.ok code{display:block;user-select:all;font-size:15px;padding:12px;background:white;border:1px solid var(--line);border-radius:8px}
+button{cursor:pointer;font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 16px;background:#fff;color:var(--dark)}
+.owner-panel,.order-card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin-block:20px}.order-card h3{font-size:16px;color:var(--green)}.order-card select{max-width:380px;display:block;margin-block:14px}.order-card button{margin-inline-end:10px}.fab-row{border-bottom:1px solid var(--line);padding-block:12px}.fab-row select,.fab-row>.dims{max-width:260px;margin:4px}.fab-row .qty{max-width:100px}
