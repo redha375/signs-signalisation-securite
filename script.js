@@ -28,7 +28,7 @@ var LANG="ar";
 function t(k){return I18N[LANG][k]||k}
 function currentLang(){return LANG}
 function setLang(l){LANG=l;document.documentElement.lang=l;document.documentElement.dir=(l==="ar"?"rtl":"ltr");document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang-btn")===l)});applyI18n()}
-function applyI18n(){document.querySelectorAll("[data-i18n], [data-ar][data-fr]").forEach(function(el){var k=el.getAttribute("data-i18n");var a=el.getAttribute("data-ar");var f=el.getAttribute("data-fr");if(a&&f) el.textContent=(LANG==="ar"?a:f);else if(I18N[LANG][k]) el.textContent=I18N[LANG][k]})}
+function applyI18n(){document.querySelectorAll("[data-ar-label], [data-fr-label]").forEach(function(el){var a=el.getAttribute("data-ar-label"),f=el.getAttribute("data-fr-label");if(a&&f){var v=LANG==="ar"?a:f;el.setAttribute("aria-label",v);if(el.placeholder!==undefined)el.placeholder=v}});document.querySelectorAll("[data-i18n], [data-ar][data-fr]").forEach(function(el){var k=el.getAttribute("data-i18n");var a=el.getAttribute("data-ar");var f=el.getAttribute("data-fr");if(a&&f) el.textContent=(LANG==="ar"?a:f);else if(I18N[LANG][k]) el.textContent=I18N[LANG][k]})}
 function val(id){return document.getElementById(id).value.trim()}
 function risksSummary(){var out=[];document.querySelectorAll("input[name=risk]:checked").forEach(function(c){out.push(c.value)});return out.join(", ")}
 function fabLines(){var rows=[];document.querySelectorAll(".fab-row").forEach(function(r){var cb=r.querySelector(".pcode");if(!cb.checked)return;var q=r.querySelector(".qty").value||"1";var m=r.querySelector(".material").value;var v=r.querySelector(".version").value;var d=r.querySelector(".dims").value||"—";rows.push("- "+cb.value+" | "+t("qty")+": "+q+" | "+t("material")+": "+m+" | "+t("version")+": "+v+" | "+t("dims")+": "+d)});return rows}
@@ -62,6 +62,37 @@ function buildMsg(kind){
  return lines.join("\n");
 }
 function validPhone(p){return p.replace(/\D/g,"").length>=8}
+function updateFabSummary(){
+ var box=document.getElementById("fabSummary");if(!box)return;
+ var rows=fabLines();var total=0;
+ document.querySelectorAll(".fab-row").forEach(function(r){var cb=r.querySelector(".pcode");if(!cb||!cb.checked)return;total+=parseInt(r.querySelector(".qty").value||"0",10)||0;});
+ if(!rows.length){box.textContent=LANG==="ar"?"اختر منتجات للصناعة لعرض الملخص هنا.":"Choisissez des produits pour afficher le résumé.";return;}
+ box.innerHTML="";
+ var h=document.createElement("strong");h.textContent=LANG==="ar"?"ملخص الصناعة — غير نهائي قبل المعاينة":"Résumé fabrication — non définitif avant visite";box.append(h);
+ rows.forEach(function(r){var d=document.createElement("div");d.textContent=r;box.append(d);});
+ var foot=document.createElement("div");foot.textContent=(LANG==="ar"?"المجموع التقديري: ":"Total estimé : ")+total;box.append(foot);
+}
+function filterCatalog(){
+ var q=(document.getElementById("catalogSearch")||{}).value||"";q=q.trim().toLowerCase();
+ var cat=document.querySelector(".catalog-filters button.on");
+ var active=cat?cat.getAttribute("data-filter"):"all";
+ var visible=0,total=0;
+ document.querySelectorAll("#catalogGrid .prod").forEach(function(card){
+  total++;
+  var c=card.getAttribute("data-cat")||"";var search=(card.getAttribute("data-search")||"")+" "+card.textContent.toLowerCase();
+  var okCat=active==="all"||c===active;
+  var okQ=!q||search.indexOf(q)!==-1;
+  var show=okCat&&okQ;card.style.display=show?"":"none";if(show)visible++;
+ });
+ var count=document.getElementById("catalogCount");
+ if(count)count.textContent=LANG==="ar" ? ("المعروض: "+visible+" / "+total+" نموذجًا") : ("Affichés : "+visible+" / "+total+" modèles");
+}
 document.addEventListener("DOMContentLoaded",function(){
- document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang-btn"))})});setLang("ar");
+ document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang-btn"));updateFabSummary();filterCatalog();})});setLang("ar");
+ var fabLinesEl=document.getElementById("fabLines");
+ if(fabLinesEl){fabLinesEl.addEventListener("change",updateFabSummary);fabLinesEl.addEventListener("input",updateFabSummary);updateFabSummary();}
+ var search=document.getElementById("catalogSearch");
+ if(search){search.addEventListener("input",filterCatalog);}
+ document.querySelectorAll(".catalog-filters button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll(".catalog-filters button").forEach(function(x){x.classList.toggle("on",x===b)});filterCatalog();});});
+ filterCatalog();
 });
