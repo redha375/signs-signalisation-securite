@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
-Sitemap: https://signalisation-securite.com/sitemap.xml
+Sitemap: https://redha375.github.io/signs-signalisation-securite/sitemap.xml

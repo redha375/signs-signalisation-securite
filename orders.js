@@ -5,13 +5,13 @@ import {firebaseConfig} from './firebase-config.js';
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 // Owner email alert for new orders (FormSubmit AJAX, no secret). First submission sends an activation email to rguelloula@gmail.com; owner clicks "Activate Form" once, then every new order emails the owner.
 const NOTIFY_URL='https://formsubmit.co/ajax/rguelloula@gmail.com';
-const ADMIN_URL='https://signalisation-securite.com/admin.html';
+const ADMIN_URL='https://redha375.github.io/signs-signalisation-securite/admin.html';
 function notifyNewOrder(ref,type,details){
  try{
   const typeLabel=type==='study'?'دراسة / Étude':'صناعة / Fabrication';
   const subject='طلب جديد '+ref+' — '+typeLabel;
-  const message='وصل طلب جديد إلى الموقع / Nouvelle demande reçue\n\nالمرجع / Référence: '+ref+'\nالنوع / Type: '+typeLabel+'\nالتاريخ / Date: '+new Date().toLocaleString('ar-DZ')+'\n\n'+details+'\n\nالتفاصيل في صفحة الطلبات / Détails dans la page des demandes: '+ADMIN_URL+'\nالتتبع / Suivi: https://signalisation-securite.com/#track='+ref;
-  fetch(NOTIFY_URL,{method:'POST',referrerPolicy:'origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:'Signalisation Sécurité — Orders',email:'noreply@formsubmit.co',_subject:subject,_template:'table',_captcha:'false',_url:'https://signalisation-securite.com/',reference:ref,type:typeLabel,message:message})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok||String(d.success)!=='true')console.error('notify failed',r.status,d.message||'');}).catch(e=>console.error('notify failed',e));
+  const message='وصل طلب جديد إلى الموقع / Nouvelle demande reçue\n\nالمرجع / Référence: '+ref+'\nالنوع / Type: '+typeLabel+'\nالتاريخ / Date: '+new Date().toLocaleString('ar-DZ')+'\n\n'+details+'\n\nالتفاصيل في صفحة الطلبات / Détails dans la page des demandes: '+ADMIN_URL+'\nالتتبع / Suivi: https://redha375.github.io/signs-signalisation-securite/#track='+ref;
+  fetch(NOTIFY_URL,{method:'POST',referrerPolicy:'origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:'Signalisation Sécurité — Orders',email:'noreply@formsubmit.co',_subject:subject,_template:'table',_captcha:'false',_url:'https://redha375.github.io/signs-signalisation-securite/',reference:ref,type:typeLabel,message:message})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok||String(d.success)!=='true')console.error('notify failed',r.status,d.message||'');}).catch(e=>console.error('notify failed',e));
  }catch(e){console.error('notify failed',e);}
 }
 const statuses={new:['جديد','Nouveau'],contacted:['تم التواصل','Contacté'],visited:['تمت المعاينة','Visité'],quoted:['تم إرسال العرض','Devis envoyé'],in_production:['قيد الصناعة','En fabrication'],delivered:['تم التسليم','Livré']};
