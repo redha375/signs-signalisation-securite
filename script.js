@@ -27,7 +27,7 @@ var I18N = {
 var LANG="ar";
 function t(k){return I18N[LANG][k]||k}
 function currentLang(){return LANG}
-function setLang(l){LANG=l;document.documentElement.lang=l;document.documentElement.dir=(l==="ar"?"rtl":"ltr");document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang-btn")===l)});applyI18n()}
+function setLang(l){LANG=l;try{localStorage.setItem('lang',l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=(l==="ar"?"rtl":"ltr");document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang-btn")===l)});applyI18n()}
 function applyI18n(){document.querySelectorAll("[data-ar-label], [data-fr-label]").forEach(function(el){var a=el.getAttribute("data-ar-label"),f=el.getAttribute("data-fr-label");if(a&&f){var v=LANG==="ar"?a:f;el.setAttribute("aria-label",v);if(el.placeholder!==undefined)el.placeholder=v}});document.querySelectorAll("[data-i18n], [data-ar][data-fr]").forEach(function(el){var k=el.getAttribute("data-i18n");var a=el.getAttribute("data-ar");var f=el.getAttribute("data-fr");if(a&&f) el.textContent=(LANG==="ar"?a:f);else if(I18N[LANG][k]) el.textContent=I18N[LANG][k]})}
 function val(id){return document.getElementById(id).value.trim()}
 function risksSummary(){var out=[];document.querySelectorAll("input[name=risk]:checked").forEach(function(c){out.push(c.value)});return out.join(", ")}
@@ -86,9 +86,10 @@ function filterCatalog(){
  });
  var count=document.getElementById("catalogCount");
  if(count)count.textContent=LANG==="ar" ? ("المعروض: "+visible+" / "+total+" نموذجًا") : ("Affichés : "+visible+" / "+total+" modèles");
+ var empty=document.getElementById('catalogEmpty'); if(empty){empty.hidden=visible>0; var reset=document.getElementById('catalogReset'); if(reset){reset.setAttribute('data-ar','عرض الكل'); reset.setAttribute('data-fr','Afficher tout'); reset.textContent=LANG==='ar'?'عرض الكل':'Afficher tout'} var et=document.getElementById('catalogEmptyText'); if(et){et.textContent=LANG==='ar'?'لا توجد نتائج — جرّب رمزًا آخر (مثال P002)':'Aucun résultat — essayez un autre code (ex. P002)'} }
 }
 document.addEventListener("DOMContentLoaded",function(){
- document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang-btn"));updateFabSummary();filterCatalog();})});setLang("ar");
+ document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang-btn"));updateFabSummary();filterCatalog();})});setLang((function(){try{return localStorage.getItem('lang')||'ar'}catch(e){return 'ar'}})());
  var fabLinesEl=document.getElementById("fabLines");
  function resetFabRow(row){if(!row)return;row.querySelectorAll("[id]").forEach(function(el){el.removeAttribute("id")});row.querySelectorAll("label[for]").forEach(function(l){l.removeAttribute("for")});var sel=row.querySelector(".product-select")||row.querySelector("select"),q=row.querySelector(".qty"),m=row.querySelector(".material"),v=row.querySelector(".version"),d=row.querySelector(".dims"),cb=row.querySelector(".pcode");if(sel)sel.selectedIndex=0;if(q)q.value="1";if(m)m.selectedIndex=0;if(v)v.selectedIndex=0;if(d)d.value="";if(cb){cb.value="";cb.checked=false}}
  function refreshFabButtons(){var rows=document.querySelectorAll(".fab-row");rows.forEach(function(r){var b=r.querySelector(".fab-remove");if(b)b.disabled=rows.length<=1})}
@@ -96,5 +97,58 @@ document.addEventListener("DOMContentLoaded",function(){
  var search=document.getElementById("catalogSearch");
  if(search){search.addEventListener("input",filterCatalog);}
  document.querySelectorAll(".catalog-filters button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll(".catalog-filters button").forEach(function(x){x.classList.toggle("on",x===b)});filterCatalog();});});
+
+ // --- catalogue: choose buttons + sign detail (zoom) ---
+ function chooseSign(code){
+  var rows=document.querySelectorAll('.fab-row'); if(!rows.length) return;
+  var done=false;
+  for(var i=0;i<rows.length;i++){
+   var sel=rows[i].querySelector('.product-select')||rows[i].querySelector('select');
+   if(!sel) continue;
+   var val='';
+   for(var j=0;j<sel.options.length;j++){ if(sel.options[j].value.indexOf(code)===0){val=sel.options[j].value; break;} }
+   if(val && !sel.value){ sel.value=val; var ev; try{ev=new Event('change',{bubbles:true})}catch(e){ev=document.createEvent('Event');ev.initEvent('change',true,false)} sel.dispatchEvent(ev); done=true; break; }
+  }
+  if(!done && rows.length){
+   var sel0=rows[0].querySelector('.product-select')||rows[0].querySelector('select');
+   for(var k=0;k<sel0.options.length;k++){ if(sel0.options[k].value.indexOf(code)===0){ sel0.value=sel0.options[k].value; var ev2; try{ev2=new Event('change',{bubbles:true})}catch(e){ev2=document.createEvent('Event');ev2.initEvent('change',true,false)} sel0.dispatchEvent(ev2); break; } }
+  }
+  var fab=document.getElementById('fab'); if(fab){ fab.scrollIntoView({behavior:'smooth'}); var s0=document.querySelector('.fab-row select'); if(s0){ try{s0.focus({preventScroll:true})}catch(e){} } }
+ }
+ function makeChooseButton(code){
+  var b=document.createElement('button'); b.type='button'; b.className='choose-btn'; b.setAttribute('data-ar','اختر هذه اللافتة واطلبها'); b.setAttribute('data-fr','Choisir et commander ce panneau'); b.setAttribute('data-code',code); b.textContent=LANG==='ar'?'اختر هذه اللافتة واطلبها':'Choisir et commander ce panneau'; return b;
+ }
+ function injectChooseButtons(){
+  document.querySelectorAll('#catalogGrid .prod').forEach(function(card){
+   if(card.querySelector('.choose-btn')) return;
+   var code=card.getAttribute('data-code'); if(!code) return;
+   var bd=card.querySelector('.bd'); if(bd) bd.appendChild(makeChooseButton(code));
+  });
+ }
+ injectChooseButtons();
+ // reset button
+ var resetBtn=document.getElementById('catalogReset');
+ if(resetBtn){ resetBtn.addEventListener('click', function(){
+   var s=document.getElementById('catalogSearch'); if(s) s.value='';
+   document.querySelectorAll('.catalog-filters button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-filter')==='all'); });
+   filterCatalog();
+ }); }
+ // sign detail dialog
+ var signDlg=document.getElementById('signDialog');
+ document.addEventListener('click', function(e){
+  var ch=e.target.closest && e.target.closest('.choose-btn');
+  if(ch){ var cc=ch.getAttribute('data-code'); if(signDlg && signDlg.open){ signDlg.close(); } chooseSign(cc); return; }
+  var img=e.target.closest && e.target.closest('#catalogGrid .prod img');
+  if(img && signDlg){
+   var card=img.closest('.prod'); if(!card) return;
+   var code=card.getAttribute('data-code')||'';
+   var titleEl=card.querySelector('h3'); var title=titleEl ? titleEl.textContent : code;
+   var big=signDlg.querySelector('#signBigImg'); if(big){ big.src=img.src; big.alt=img.alt; }
+   var ttl=signDlg.querySelector('#signTitle'); if(ttl) ttl.textContent=code + ' — ' + title;
+   var cb=signDlg.querySelector('.choose-btn'); if(cb){ cb.setAttribute('data-code',code); cb.textContent=LANG==='ar'?'اختر هذه اللافتة واطلبها':'Choisir et commander ce panneau'; }
+   var pop=signDlg.querySelector('#signDesc'); if(pop){ var p=card.querySelector('p'); pop.textContent=p?p.textContent:''; }
+   if(signDlg.showModal) signDlg.showModal();
+  }
+ });
  filterCatalog();
 });
