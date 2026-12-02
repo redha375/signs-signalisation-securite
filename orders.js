@@ -3,6 +3,17 @@ import {getAuth,signInAnonymously,GoogleAuthProvider,signInWithPopup,signOut,onA
 import {getFirestore,doc,getDoc,getDocs,collection,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {firebaseConfig} from './firebase-config.js';
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+// Owner email alert for new orders (FormSubmit AJAX, no secret). First submission sends an activation email to rguelloula@gmail.com; owner clicks "Activate Form" once, then every new order emails the owner.
+const NOTIFY_URL='https://formsubmit.co/ajax/rguelloula@gmail.com';
+const ADMIN_URL='https://redha375.github.io/signs-signalisation-securite/admin.html';
+function notifyNewOrder(ref,type,details){
+ try{
+  const typeLabel=type==='study'?'دراسة / Étude':'صناعة / Fabrication';
+  const subject='طلب جديد '+ref+' — '+typeLabel;
+  const message='وصل طلب جديد إلى الموقع / Nouvelle demande reçue\n\nالمرجع / Référence: '+ref+'\nالنوع / Type: '+typeLabel+'\nالتاريخ / Date: '+new Date().toLocaleString('ar-DZ')+'\n\n'+details+'\n\nالتفاصيل في صفحة الطلبات / Détails dans la page des demandes: '+ADMIN_URL+'\nالتتبع / Suivi: https://redha375.github.io/signs-signalisation-securite/#track='+ref;
+  fetch(NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:'Signalisation Sécurité — Orders',email:'noreply@formsubmit.co',_subject:subject,_template:'table',_captcha:'false',reference:ref,type:typeLabel,message:message})}).then(r=>{if(!r.ok)console.error('notify failed',r.status);}).catch(e=>console.error('notify failed',e));
+ }catch(e){console.error('notify failed',e);}
+}
 const statuses={new:['جديد','Nouveau'],contacted:['تم التواصل','Contacté'],visited:['تمت المعاينة','Visité'],quoted:['تم إرسال العرض','Devis envoyé'],in_production:['قيد الصناعة','En fabrication'],delivered:['تم التسليم','Livré']};
 const $=id=>document.getElementById(id), lang=()=>document.documentElement.lang==='fr'?1:0;
 const text=(ar,fr)=>lang()?fr:ar;
@@ -34,12 +45,15 @@ async function saveForm(kind,e){
   if(!pending){const u=await ready(),ref=newRef(kind);pending={ref,uid:u.uid,details:window.buildMsg(kind),type:kind==='study'?'study':'fabrication'};form._pending=pending;}
   const {ref,uid,details,type}=pending;
   const existing=await getDoc(doc(db,'tracking',ref));
+  let _isNew=false;
   if(!existing.exists()){
    const batch=writeBatch(db),created_at=serverTimestamp();
    batch.set(doc(db,'requests',ref),{reference:ref,type,created_at,created_by:uid,status:'new',details});
    batch.set(doc(db,'tracking',ref),{type,created_at,created_by:uid,status:'new'});
    await batch.commit();
+   _isNew=true;
   }
+  if(_isNew)notifyNewOrder(ref,type,details);
   showReceipt(box,ref);form._pending=null;form.reset();
  }catch(error){err.textContent=text('تعذّر تأكيد التسجيل. احتفظ بالبيانات وأعد المحاولة؛ أو استعمل واتساب/البريد أدناه.','Enregistrement non confirmé. Réessayez avec les mêmes données ou utilisez WhatsApp/e-mail ci-dessous.');console.error(error.code);}
  finally{btn.disabled=false;}
