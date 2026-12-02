@@ -5,13 +5,13 @@ import {firebaseConfig} from './firebase-config.js';
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 // Owner email alert for new orders (FormSubmit AJAX, no secret). First submission sends an activation email to rguelloula@gmail.com; owner clicks "Activate Form" once, then every new order emails the owner.
 const NOTIFY_URL='https://formsubmit.co/ajax/rguelloula@gmail.com';
-const ADMIN_URL='https://signalisation-securite.com/admin.html';
+const ADMIN_URL='https://redha375.github.io/signs-signalisation-securite/admin.html';
 function notifyNewOrder(ref,type,details){
  try{
   const typeLabel=type==='study'?'دراسة / Étude':'صناعة / Fabrication';
   const subject='طلب جديد '+ref+' — '+typeLabel;
-  const message='وصل طلب جديد إلى الموقع / Nouvelle demande reçue\n\nالمرجع / Référence: '+ref+'\nالنوع / Type: '+typeLabel+'\nالتاريخ / Date: '+new Date().toLocaleString('ar-DZ')+'\n\n'+details+'\n\nالتفاصيل في صفحة الطلبات / Détails dans la page des demandes: '+ADMIN_URL+'\nالتتبع / Suivi: https://signalisation-securite.com/#track='+ref;
-  fetch(NOTIFY_URL,{method:'POST',referrerPolicy:'origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:'Signalisation Sécurité — Orders',email:'noreply@formsubmit.co',_subject:subject,_template:'table',_captcha:'false',_url:'https://signalisation-securite.com/',reference:ref,type:typeLabel,message:message})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok||String(d.success)!=='true')console.error('notify failed',r.status,d.message||'');}).catch(e=>console.error('notify failed',e));
+  const message='وصل طلب جديد إلى الموقع / Nouvelle demande reçue\n\nالمرجع / Référence: '+ref+'\nالنوع / Type: '+typeLabel+'\nالتاريخ / Date: '+new Date().toLocaleString('ar-DZ')+'\n\n'+details+'\n\nالتفاصيل في صفحة الطلبات / Détails dans la page des demandes: '+ADMIN_URL+'\nالتتبع / Suivi: https://redha375.github.io/signs-signalisation-securite/#track='+ref;
+  fetch(NOTIFY_URL,{method:'POST',referrerPolicy:'origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:'Signalisation Sécurité — Orders',email:'noreply@formsubmit.co',_subject:subject,_template:'table',_captcha:'false',_url:'https://redha375.github.io/signs-signalisation-securite/',reference:ref,type:typeLabel,message:message})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok||String(d.success)!=='true')console.error('notify failed',r.status,d.message||'');}).catch(e=>console.error('notify failed',e));
  }catch(e){console.error('notify failed',e);}
 }
 const statuses={new:['جديد','Nouveau'],contacted:['تم التواصل','Contacté'],visited:['تمت المعاينة','Visité'],quoted:['تم إرسال العرض','Devis envoyé'],in_production:['قيد الصناعة','En fabrication'],delivered:['تم التسليم','Livré']};
@@ -56,7 +56,7 @@ async function saveForm(kind,e){
   if(_isNew)notifyNewOrder(ref,type,details);
   showReceipt(box,ref,details);form._pending=null;form.reset();
  }catch(error){err.textContent=text('تعذّر تأكيد التسجيل. احتفظ بالبيانات وأعد المحاولة؛ أو استعمل واتساب/البريد أدناه.','Enregistrement non confirmé. Réessayez avec les mêmes données ou utilisez WhatsApp/e-mail ci-dessous.');console.error(error.code);}
- finally{btn.disabled=false;}
+ finally{btn.textContent=origLabel;btn.disabled=false;}
 }
 function renderStatus(data,ref){const box=$('trackResult');box.replaceChildren();
  const heading=element('h3',text('حالة الطلب','Statut de la demande'));heading.style.display='block';box.append(heading);
@@ -75,7 +75,7 @@ async function track(e){e?.preventDefault();const ref=$('trackRef').value.trim()
 if($('formStudy')){
  $('formStudy').addEventListener('submit',e=>saveForm('study',e));$('formFab').addEventListener('submit',e=>saveForm('fab',e));$('trackForm').addEventListener('submit',track);
  document.querySelectorAll('[data-wa-fallback]').forEach(a=>a.onclick=()=>{const k=a.dataset.waFallback;a.href='https://wa.me/213792406991?text='+encodeURIComponent(window.buildMsg(k));});
- document.querySelectorAll('[data-email-fallback]').forEach(a=>a.onclick=()=>{const k=a.dataset.emailFallback;a.href='mailto:contact@signalisation-securite.com?subject='+encodeURIComponent(k==='study'?'Demande étude':'Demande fabrication')+'&body='+encodeURIComponent(window.buildMsg(k));});
+ document.querySelectorAll('[data-email-fallback]').forEach(a=>a.onclick=()=>{const k=a.dataset.emailFallback;a.href='mailto:rguelloula@gmail.com?subject='+encodeURIComponent(k==='study'?'Demande étude':'Demande fabrication')+'&body='+encodeURIComponent(window.buildMsg(k));});
  const hash=()=>{if(location.hash.startsWith('#track=')){const ref=location.hash.slice(7);if(refValid(ref)){$('trackRef').value=ref;$('tracking').scrollIntoView();track();}}};window.addEventListener('hashchange',hash);hash();
  // Enable only after the module and Firebase have loaded.
  document.querySelectorAll('button[data-online-submit]').forEach(b=>b.disabled=false);document.querySelectorAll('[data-online-loading]').forEach(e=>e.hidden=true);
