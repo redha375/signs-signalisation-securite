@@ -25,6 +25,22 @@ var I18N = {
  }
 };
 var LANG="ar";
+var placeFilter="all";
+var PLACE_CATS={all:null,atelier:null,usine:null,entrepot:["evac","fire","ppe","prohibit"],bureau:["evac","prohibit"],chantier:null};
+var PLACE_STUDY={atelier:0,usine:1,entrepot:2,bureau:3,chantier:4};
+function dimsFor(cat,size){
+ var M={evac:{s:"200\u00D7400 mm",m:"300\u00D7600 mm",l:"400\u00D7800 mm"},fire:{s:"150\u00D7150 mm",m:"200\u00D7200 mm",l:"300\u00D7300 mm"},ppe:{s:"\u00D8 200 mm",m:"\u00D8 300 mm",l:"\u00D8 400 mm"},prohibit:{s:"\u00D8 200 mm",m:"\u00D8 300 mm",l:"\u00D8 400 mm"},warnings:{s:"C\u00F4t\u00E9 200 mm",m:"C\u00F4t\u00E9 300 mm",l:"C\u00F4t\u00E9 400 mm"}};
+ var c=M[cat]||M.ppe; return c[size]||c.m;
+}
+function updateBasket(){
+ var bar=document.getElementById("basketBar"); if(!bar) return;
+ var sel=0;
+ document.querySelectorAll(".fab-row").forEach(function(r){var cb=r.querySelector(".pcode"); if(cb&&cb.checked) sel+=parseInt(r.querySelector(".qty").value||"1",10)||1;});
+ bar.hidden = sel===0;
+ document.body.classList.toggle("basket-on", sel>0);
+ var txt=document.getElementById("basketText");
+ if(txt) txt.textContent = sel===0 ? "" : (LANG==="ar" ? ("اخترت "+sel+" لافتة — راجع طلبك وأرسله") : (sel+" panneau(x) selectionn\u00E9(s) \u2014 v\u00E9rifier et envoyer"));
+}
 function t(k){return I18N[LANG][k]||k}
 function currentLang(){return LANG}
 function setLang(l){LANG=l;try{localStorage.setItem('lang',l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=(l==="ar"?"rtl":"ltr");document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang-btn")===l)});applyI18n()}
@@ -34,31 +50,26 @@ function risksSummary(){var out=[];document.querySelectorAll("input[name=risk]:c
 function fabLines(){var rows=[];document.querySelectorAll(".fab-row").forEach(function(r){var sel=r.querySelector(".product-select")||r.querySelector("select");var cb=r.querySelector(".pcode");if(sel&&cb){cb.value=sel.value;cb.checked=!!sel.value;}});document.querySelectorAll(".fab-row").forEach(function(r){var cb=r.querySelector(".pcode");if(!cb||!cb.checked)return;var q=r.querySelector(".qty").value||"1";var m=r.querySelector(".material").value;var v=r.querySelector(".version").value;var d=r.querySelector(".dims").value||"—";rows.push("- "+cb.value+" | "+t("qty")+": "+q+" | "+t("material")+": "+m+" | "+t("version")+": "+v+" | "+t("dims")+": "+d)});return rows}
 function buildMsg(kind){
  var lines=[];
+ function rv(id){var el=document.getElementById(id);return el?el.value.trim():""}
  if(kind==="study"){
   lines.push("🟢 "+t("studyTitle")+" / Demande d'étude");
-  lines.push((t("product")==="المنتج"?"الشركة/الاسم":"Entreprise/Nom")+": "+val("s_company"));
-  lines.push("المسؤول / Contact: "+val("s_contact"));
-  lines.push("الهاتف / Tél: "+val("s_phone"));
-  lines.push("البريد / Email: "+val("s_email"));
-  lines.push("الولاية / Wilaya: "+val("s_wilaya")+" — البلدية / Commune: "+val("s_commune"));
-  lines.push("نوع الموقع / Type de site: "+val("s_sitetype"));
-  lines.push("المخاطر / Risques: "+(risksSummary()||"—"));
-  lines.push("العدد التقديري / Nombre estimé: "+(val("s_count")||"—"));
-  lines.push("تاريخ المعاينة / Date de visite: "+(val("s_date")||"—"));
-  lines.push("ملاحظات / Notes: "+(val("s_notes")||"—"));
+  lines.push("الاسم / Nom: "+rv("s_company"));
+  lines.push("الهاتف / واتساب / Tél / WhatsApp: "+rv("s_phone"));
+  lines.push("الولاية / Wilaya: "+rv("s_wilaya"));
+  lines.push("نوع المؤسسة / Type d’établissement: "+rv("s_sitetype"));
+  lines.push("عنوان الموقع / Adresse du site: "+(rv("s_address")||"—"));
+  lines.push("التاريخ المفضل للزيارة / Date préférée de visite: "+(rv("s_date")||"—"));
  } else {
   lines.push("🟡 "+t("fabTitle")+" / Demande de fabrication");
-  lines.push("الشركة/الاسم / Entreprise/Nom: "+val("f_company"));
-  lines.push("المسؤول / Contact: "+val("f_contact"));
-  lines.push("الهاتف / Tél: "+val("f_phone"));
-  lines.push("البريد / Email: "+val("f_email"));
-  lines.push("الولاية / Wilaya: "+val("f_wilaya")+" — البلدية / Commune: "+val("f_commune"));
+  lines.push("الاسم / Nom: "+rv("f_company"));
+  lines.push("الهاتف / واتساب / Tél / WhatsApp: "+rv("f_phone"));
+  lines.push("الولاية / Wilaya: "+rv("f_wilaya"));
+  lines.push("نوع المؤسسة / Type d’établissement: "+rv("f_sitetype"));
   lines.push("المنتجات / Produits:");lines=lines.concat(fabLines());
-  lines.push("تركيب مطلوب / Pose demandée: "+(document.getElementById("f_install").checked?"نعم / Oui":"لا / Non"));
-  lines.push("ملاحظات / Notes: "+(val("f_notes")||"—"));
+  lines.push("تركيب مطلوب / Pose demandée: "+(document.getElementById("f_install")&&document.getElementById("f_install").checked?"نعم / Oui":"لا / Non"));
  }
  lines.push("—");
- lines.push(LANG==="ar"?"تُؤكَّد الخامة والمقاس والسعر عند تأكيد الطلب.":"La matière, la dimension et le prix sont confirmés à la validation de la commande.");
+ lines.push(LANG==="ar"?"نتصل بك للتأكيد.":"Nous vous appelons pour confirmer.");
  return lines.join("\n");
 }
 function validPhone(p){return p.replace(/\D/g,"").length>=8}
@@ -71,6 +82,7 @@ function updateFabSummary(){
  var h=document.createElement("strong");h.textContent=LANG==="ar"?"ملخص الطلب":"Résumé de la commande";box.append(h);
  rows.forEach(function(r){var d=document.createElement("div");d.textContent=r;box.append(d);});
  var foot=document.createElement("div");foot.textContent=(LANG==="ar"?"المجموع التقديري: ":"Total estimé : ")+total;box.append(foot);
+ if(typeof updateBasket==="function") updateBasket();
 }
 function filterCatalog(){
  var q=(document.getElementById("catalogSearch")||{}).value||"";q=q.trim().toLowerCase();
@@ -82,8 +94,11 @@ function filterCatalog(){
   var c=card.getAttribute("data-cat")||"";var search=(card.getAttribute("data-search")||"")+" "+card.textContent.toLowerCase();
   var okCat=active==="all"||c===active;
   var okQ=!q||search.indexOf(q)!==-1;
-  var show=okCat&&okQ;card.style.display=show?"":"none";if(show)visible++;
+  var pc=PLACE_CATS[placeFilter]; var okPlace=!pc||pc.indexOf(c)!==-1;
+  var show=okCat&&okPlace&&okQ;card.style.display=show?"":"none";if(show)visible++;
  });
+ var note=document.getElementById("placeNote");
+ if(note){ note.textContent = placeFilter==="all" ? "" : (LANG==="ar" ? "تصفية مقترحة: نعرض الفئات الأكثر شيوعًا لهذا النوع — اختر «الكل» لعرض كل اللافتات الـ 69." : "Filtre indicatif : cat\u00E9gories les plus courantes pour ce type \u2014 choisissez \u00AB Tous \u00BB pour afficher les 69 panneaux."); }
  var count=document.getElementById("catalogCount");
  if(count)count.textContent=LANG==="ar" ? ("المعروض: "+visible+" / "+total+" نموذجًا") : ("Affichés : "+visible+" / "+total+" modèles");
  var empty=document.getElementById('catalogEmpty'); if(empty){empty.hidden=visible>0; var reset=document.getElementById('catalogReset'); if(reset){reset.setAttribute('data-ar','عرض الكل'); reset.setAttribute('data-fr','Afficher tout'); reset.textContent=LANG==='ar'?'عرض الكل':'Afficher tout'} var et=document.getElementById('catalogEmptyText'); if(et){et.textContent=LANG==='ar'?'لا توجد نتائج — جرّب رمزًا آخر (مثال P002)':'Aucun résultat — essayez un autre code (ex. P002)'} }
@@ -97,9 +112,15 @@ document.addEventListener("DOMContentLoaded",function(){
  var search=document.getElementById("catalogSearch");
  if(search){search.addEventListener("input",filterCatalog);}
  document.querySelectorAll(".catalog-filters button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll(".catalog-filters button").forEach(function(x){x.classList.toggle("on",x===b)});filterCatalog();});});
+ document.querySelectorAll(".place-chip").forEach(function(b){b.addEventListener("click",function(){
+   document.querySelectorAll(".place-chip").forEach(function(x){x.classList.toggle("on",x===b)});
+   placeFilter=b.getAttribute("data-place")||"all";
+   var st=document.getElementById("s_sitetype"); if(st&&typeof PLACE_STUDY[placeFilter]!=="undefined"&&st.options[PLACE_STUDY[placeFilter]]) st.selectedIndex=PLACE_STUDY[placeFilter];
+   filterCatalog();
+ });});
 
  // --- catalogue: choose buttons + sign detail (zoom) ---
- function chooseSign(code){
+ function chooseSign(code, opts){
   var rows=document.querySelectorAll('.fab-row'); if(!rows.length) return;
   var done=false;
   for(var i=0;i<rows.length;i++){
@@ -113,7 +134,44 @@ document.addEventListener("DOMContentLoaded",function(){
    var sel0=rows[0].querySelector('.product-select')||rows[0].querySelector('select');
    for(var k=0;k<sel0.options.length;k++){ if(sel0.options[k].value.indexOf(code)===0){ sel0.value=sel0.options[k].value; var ev2; try{ev2=new Event('change',{bubbles:true})}catch(e){ev2=document.createEvent('Event');ev2.initEvent('change',true,false)} sel0.dispatchEvent(ev2); break; } }
   }
+  if(opts){
+   var rows2=document.querySelectorAll('.fab-row');
+   for(var q=0;q<rows2.length;q++){
+    var sel2=rows2[q].querySelector('.product-select')||rows2[q].querySelector('select');
+    if(!sel2||!sel2.value||sel2.value.indexOf(code)!==0) continue;
+    var m2=rows2[q].querySelector('.material'), qq=rows2[q].querySelector('.qty'), v2=rows2[q].querySelector('.version'), d2=rows2[q].querySelector('.dims');
+    if(m2){ for(var a=0;a<m2.options.length;a++){ if(m2.options[a].value===opts.material){ m2.selectedIndex=a; break; } } }
+    if(qq) qq.value=String(Math.max(1,Math.min(999,opts.qty||1)));
+    if(v2) v2.selectedIndex = opts.material==="Plexig + LED" ? 1 : 0;
+    if(d2) d2.value=dimsFor(opts.cat||'', opts.size||'m');
+    [m2,qq,v2,d2].forEach(function(el){ if(!el) return; var ev; try{ev=new Event('change',{bubbles:true})}catch(e){ev=document.createEvent('Event');ev.initEvent('change',true,false)} el.dispatchEvent(ev); });
+    break;
+   }
+   if(typeof updateFabSummary==="function") updateFabSummary(); if(typeof updateBasket==="function") updateBasket();
+  }
   var fab=document.getElementById('fab'); if(fab){ fab.scrollIntoView({behavior:'smooth'}); var s0=document.querySelector('.fab-row select'); if(s0){ try{s0.focus({preventScroll:true})}catch(e){} } }
+ }
+ function makeMiniControls(card){
+  var wrap=document.createElement("div"); wrap.className="order-mini";
+  function spanLbl(ar,fr){var s=document.createElement("span"); s.setAttribute("data-ar",ar); s.setAttribute("data-fr",fr); s.textContent=LANG==="ar"?ar:fr; return s;}
+  function opt(v,ar,fr){var o=document.createElement("option"); o.value=v; o.setAttribute("data-ar",ar); o.setAttribute("data-fr",fr); o.textContent=LANG==="ar"?ar:fr; return o;}
+  var d1=document.createElement("div"); var l1=document.createElement("label"); l1.appendChild(spanLbl("المقاس","Dimension"));
+  var sz=document.createElement("select"); sz.className="mini-size";
+  sz.appendChild(opt("s","صغير","Petit")); sz.appendChild(opt("m","متوسط","Moyen")); sz.appendChild(opt("l","كبير","Grand")); sz.value="m";
+  l1.appendChild(sz); d1.appendChild(l1); wrap.appendChild(d1);
+  var d2=document.createElement("div"); var l2=document.createElement("label"); l2.appendChild(spanLbl("الخامة","Mati\u00E8re"));
+  var mt=document.createElement("select"); mt.className="mini-material";
+  ["PVC","Alu Dibond","Plexig + LED"].forEach(function(v){var o=document.createElement("option"); o.value=v; o.textContent=v; mt.appendChild(o);});
+  l2.appendChild(mt); d2.appendChild(l2); wrap.appendChild(d2);
+  var d3=document.createElement("div"); var l3=document.createElement("label"); l3.appendChild(spanLbl("الكمية","Quantit\u00E9"));
+  var row=document.createElement("div"); row.className="mini-qty";
+  var minus=document.createElement("button"); minus.type="button"; minus.textContent="\u2212"; minus.setAttribute("aria-label","-");
+  var val=document.createElement("span"); val.className="mini-qty-val"; val.textContent="1";
+  var plus=document.createElement("button"); plus.type="button"; plus.textContent="+"; plus.setAttribute("aria-label","+");
+  minus.addEventListener("click",function(){var n=parseInt(val.textContent,10)||1; val.textContent=String(Math.max(1,n-1));});
+  plus.addEventListener("click",function(){var n=parseInt(val.textContent,10)||1; val.textContent=String(Math.min(999,n+1));});
+  row.appendChild(minus); row.appendChild(val); row.appendChild(plus); d3.appendChild(l3); d3.appendChild(row); wrap.appendChild(d3);
+  return wrap;
  }
  function makeChooseButton(code){
   var b=document.createElement('button'); b.type='button'; b.className='choose-btn'; b.setAttribute('data-ar','اختر هذه اللافتة واطلبها'); b.setAttribute('data-fr','Choisir et commander ce panneau'); b.setAttribute('data-code',code); b.textContent=LANG==='ar'?'اختر هذه اللافتة واطلبها':'Choisir et commander ce panneau'; return b;
@@ -122,7 +180,7 @@ document.addEventListener("DOMContentLoaded",function(){
   document.querySelectorAll('#catalogGrid .prod').forEach(function(card){
    if(card.querySelector('.choose-btn')) return;
    var code=card.getAttribute('data-code'); if(!code) return;
-   var bd=card.querySelector('.bd'); if(bd) bd.appendChild(makeChooseButton(code));
+   var bd=card.querySelector('.bd'); if(bd){ if(!bd.querySelector('.order-mini')) bd.appendChild(makeMiniControls(card)); bd.appendChild(makeChooseButton(code)); }
   });
  }
  injectChooseButtons();
@@ -137,7 +195,11 @@ document.addEventListener("DOMContentLoaded",function(){
  var signDlg=document.getElementById('signDialog');
  document.addEventListener('click', function(e){
   var ch=e.target.closest && e.target.closest('.choose-btn');
-  if(ch){ var cc=ch.getAttribute('data-code'); if(signDlg && signDlg.open){ signDlg.close(); } chooseSign(cc); return; }
+  if(ch){ var cc=ch.getAttribute('data-code'); if(signDlg && signDlg.open){ signDlg.close(); }
+   var card4=ch.closest?ch.closest('.prod'):null; var opts=null;
+   if(card4){ var sz2=card4.querySelector('.mini-size'), mt2=card4.querySelector('.mini-material'), qv2=card4.querySelector('.mini-qty-val');
+     opts={size:sz2?sz2.value:'m', material:mt2?mt2.value:'PVC', qty:qv2?parseInt(qv2.textContent,10)||1:1, cat:card4.getAttribute('data-cat')||''}; }
+   chooseSign(cc, opts); return; }
   var img=e.target.closest && e.target.closest('#catalogGrid .prod img');
   if(img && signDlg){
    var card=img.closest('.prod'); if(!card) return;
@@ -150,5 +212,34 @@ document.addEventListener("DOMContentLoaded",function(){
    if(signDlg.showModal) signDlg.showModal();
   }
  });
+ // --- basket + unified order dialog (direct / visit) ---
+ var orderMode="direct";
+ function setOrderMode(m){
+  orderMode=m;
+  document.querySelectorAll(".order-tab").forEach(function(x){x.classList.toggle("active",x.getAttribute("data-order-mode")===m);});
+  var goFab=document.getElementById("orderGoFab"), goStudy=document.getElementById("orderGoStudy"), sum=document.getElementById("orderSummary");
+  if(goFab) goFab.hidden = m!=="direct";
+  if(goStudy) goStudy.hidden = m!=="visit";
+  if(sum){
+   if(m==="visit"){ sum.textContent = LANG==="ar" ? "طلب زيارة ودراسة: نعاين موقعك ونعطيك قائمة اللافتات ومواضعها. الدراسة اختيارية — يمكنك أيضًا الطلب مباشرة." : "Visite et \u00E9tude : visite du site, liste des panneaux et plan de pose. \u00C9tude optionnelle \u2014 commande directe possible \u00E9galement."; }
+   else{
+     var lines = typeof fabLines==="function" ? fabLines() : [];
+     sum.textContent = lines.length ? ((LANG==="ar"?"ملخص اختيارك:":"Votre s\u00E9lection :")+"\n"+lines.join("\n")) : (LANG==="ar"?"لم تختر لافتات بعد — يمكنك طلب زيارة ودراسة أولًا.":"Aucun panneau choisi \u2014 vous pouvez d'abord demander une visite.");
+   }
+  }
+ }
+ var orderDlg=document.getElementById("orderDialog");
+ function openOrderDlg(){ setOrderMode(orderMode||"direct"); if(orderDlg){ if(orderDlg.showModal) orderDlg.showModal(); else orderDlg.setAttribute("open",""); } }
+ var rev=document.getElementById("basketReview"); if(rev) rev.addEventListener("click", openOrderDlg);
+ document.querySelectorAll(".order-tab").forEach(function(b){b.addEventListener("click",function(){setOrderMode(b.getAttribute("data-order-mode"));});});
+ if(orderDlg){
+  orderDlg.addEventListener("click",function(e){
+   if(e.target.closest&&e.target.closest("[data-close-order]")){ orderDlg.close?orderDlg.close():orderDlg.removeAttribute("open"); return; }
+   if(e.target===orderDlg){ orderDlg.close?orderDlg.close():orderDlg.removeAttribute("open"); return; }
+   var a=e.target.closest&&e.target.closest("#orderGoFab,#orderGoStudy");
+   if(a){ orderDlg.close?orderDlg.close():orderDlg.removeAttribute("open"); }
+  });
+ }
+ if(typeof updateBasket==="function") updateBasket();
  filterCatalog();
 });

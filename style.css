@@ -169,3 +169,33 @@ dialog#signDialog::backdrop{background:rgba(10,30,20,.55)}
 .sign-dialog-body{padding:18px;text-align:center}
 .sign-dialog-body img{width:100%;max-height:52vh;object-fit:contain;background:#fbfdfb;padding:10px;border-radius:12px 12px 0 0}
 @media(max-width:720px){.prod img{height:200px}}
+
+/* merged new UX: place filters, mini order controls, basket, order dialog */
+.place-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.place-label{font-weight:800;font-size:14px;color:var(--green-900)}
+.place-chip{border:1px solid var(--line);background:#f4f8f5;border-radius:999px;padding:8px 15px;cursor:pointer;font-weight:700;min-height:40px}
+.place-chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+#placeNote:empty{display:none}
+.order-mini{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:12px;align-items:end}
+.order-mini label{font-size:12.5px;margin:0 0 4px}
+.order-mini select{padding:9px 10px;font-size:14px}
+.mini-qty{display:flex;align-items:center;gap:6px}
+.mini-qty button{width:32px;height:38px;border-radius:10px;font-size:18px;padding:0}
+.mini-qty-val{min-width:22px;text-align:center;font-weight:900}
+.basket-bar{position:fixed;inset-inline:12px;bottom:12px;z-index:55;background:#111;color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.basket-bar[hidden]{display:none}
+.basket-bar .btn-main{background:var(--yellow);color:#111;border-radius:999px;padding:11px 18px;font-weight:900;border:0;min-height:44px}
+body.basket-on .wa-float{bottom:84px}
+dialog#orderDialog{width:min(640px,94vw);max-height:90vh;border:0;border-radius:18px;padding:0;background:#fff;overflow:auto}
+dialog#orderDialog::backdrop{background:rgba(10,30,20,.55)}
+.order-tabs{display:flex;gap:8px;padding:14px 18px 0}
+.order-tab{flex:1;border-radius:12px;padding:12px;font-weight:800;cursor:pointer}
+.order-tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.order-summary{margin:14px 18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#f4f8f5;line-height:1.8;white-space:pre-line}
+.order-actions{display:flex;flex-wrap:wrap;gap:10px;padding:0 18px 8px}
+.order-actions a{text-decoration:none;border-radius:999px;padding:12px 18px;font-weight:900}
+.order-actions .btn-main{background:var(--yellow);color:#111}
+.order-actions .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--green-900)}
+.order-actions [hidden]{display:none}
+.order-foot{padding:0 18px 18px;color:var(--mut);font-size:13px;margin:0}
+@media(max-width:560px){.order-mini{grid-template-columns:1fr 1fr}.mini-qty{grid-column:1/-1;justify-content:center}}
