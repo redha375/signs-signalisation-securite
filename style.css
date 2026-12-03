@@ -250,3 +250,18 @@ html[dir=rtl] .company-bar.right{align-self:flex-start}
 .preview-download:hover{background:#e9f4ec}
 .preview-download:disabled{opacity:.5;cursor:default}
 .sign-dialog-body .preview-download{margin-top:12px}
+
+/* ---------- atelier gallery ---------- */
+.atelier-filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 18px}
+.atelier-filters button{border:1px solid var(--line);background:#f4f8f5;border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:700;min-height:44px;transition:.15s}
+.atelier-filters button:hover{border-color:var(--green)}
+.atelier-filters button.on{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 6px 16px rgba(11,107,58,.3)}
+.atelier-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.atelier-item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);cursor:zoom-in;transition:.2s;text-align:center;padding:12px}
+.atelier-item:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.atelier-item img{width:100%;height:220px;object-fit:contain;background:#fbfdfb;border-radius:12px}
+.atelier-item h3{margin:10px 4px 6px;font-size:15px;color:var(--ink)}
+.atelier-item .tag{display:inline-block;background:#eef6f0;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--mut)}
+dialog#atelierDialog{width:min(640px,94vw);max-height:90vh;border:0;border-radius:18px;padding:0;background:#fff;overflow:auto}
+dialog#atelierDialog::backdrop{background:rgba(10,30,20,.55)}
+@media(max-width:720px){.atelier-grid{grid-template-columns:repeat(2,1fr)}.atelier-item img{height:160px}}
