@@ -199,3 +199,32 @@ dialog#orderDialog::backdrop{background:rgba(10,30,20,.55)}
 .order-actions [hidden]{display:none}
 .order-foot{padding:0 18px 18px;color:var(--mut);font-size:13px;margin:0}
 @media(max-width:560px){.order-mini{grid-template-columns:1fr 1fr}.mini-qty{grid-column:1/-1;justify-content:center}}
+
+/* Meta improvements: packs + custom signs + company bar */
+.packs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:18px 0 10px}
+.pack-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;transition:.2s}
+.pack-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.pack-card h3{color:var(--green-900);margin:0 0 6px;font-size:19px}
+.pack-card ul{margin:0 0 12px;padding-inline-start:20px;color:var(--mut);line-height:1.8;font-size:14.5px}
+.pack-card .btn-main{margin-top:auto;background:var(--yellow);color:#111;border:0;border-radius:999px;padding:12px 18px;font-weight:900;cursor:pointer;min-height:44px}
+.pack-card .btn-main:hover{background:#ffd83d}
+.custom-opts{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:16px;background:#fbfdfb}
+.custom-opts-title{font-weight:800;color:var(--green-900);margin:0 0 10px}
+.custom-opts label{display:flex;align-items:center;gap:10px;font-weight:600;margin:8px 0}
+.custom-opts input[type=checkbox]{width:auto}
+.custom-notes{margin-top:10px}
+.custom-notes label{font-weight:800;margin:8px 0 6px}
+.sign-preview{position:relative;display:inline-block;width:100%}
+.sign-preview img{width:100%}
+.company-bar{display:none;position:absolute;top:10px;max-width:72%;background:rgba(11,107,58,.92);color:#fff;font-weight:800;padding:7px 14px;border-radius:999px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.company-bar.left{inset-inline-start:12px}
+.company-bar.right{inset-inline-end:12px}
+html[dir=rtl] .company-bar.left{left:12px;right:auto}
+html[dir=rtl] .company-bar.right{right:12px;left:auto}
+.customizer{text-align:start;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.customizer label{font-weight:800}
+.customizer input[type=text],.customizer input:not([type]){width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15.5px;font-family:inherit;background:#fcfefd}
+.customizer fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px;display:flex;gap:18px;flex-wrap:wrap}
+.customizer legend{font-weight:800;padding:0 6px}
+.customizer label{display:flex;align-items:center;gap:8px;font-weight:600;margin:4px 0}
+.custom-note{color:var(--mut);font-size:13.5px;margin:10px 0 0}
