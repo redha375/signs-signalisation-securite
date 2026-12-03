@@ -88,12 +88,13 @@ function updateFabSummary(){
  var box=document.getElementById("fabSummary");if(!box)return;
  var rows=fabLines();var total=0;
  document.querySelectorAll(".fab-row").forEach(function(r){var cb=r.querySelector(".pcode");if(!cb||!cb.checked)return;total+=parseInt(r.querySelector(".qty").value||"0",10)||0;});
- if(!rows.length){box.textContent=LANG==="ar"?"اختر لافتة واحدة على الأقل — ويمكنك إضافة المزيد.":"Choisissez au moins un panneau — vous pouvez en ajouter d'autres.";return;}
+ if(!rows.length){box.textContent=LANG==="ar"?"اختر لافتة واحدة على الأقل — ويمكنك إضافة المزيد.":"Choisissez au moins un panneau — vous pouvez en ajouter d'autres.";if(typeof updateFabPreview==="function")updateFabPreview();return;}
  box.innerHTML="";
  var h=document.createElement("strong");h.textContent=LANG==="ar"?"ملخص الطلب":"Résumé de la commande";box.append(h);
  rows.forEach(function(r){var d=document.createElement("div");d.textContent=r;box.append(d);});
  var foot=document.createElement("div");foot.textContent=(LANG==="ar"?"المجموع التقديري: ":"Total estimé : ")+total;box.append(foot);
  if(typeof updateBasket==="function") updateBasket();
+ if(typeof updateFabPreview==="function") updateFabPreview();
 }
 function filterCatalog(){
  var q=(document.getElementById("catalogSearch")||{}).value||"";q=q.trim().toLowerCase();
@@ -139,19 +140,129 @@ function applyPack(key){
  var fab=document.getElementById("fab"); if(fab) fab.scrollIntoView({behavior:"smooth"});
  var sum=document.getElementById("fabSummary"); if(sum) sum.scrollIntoView({behavior:"smooth",block:"center"});
 }
-function updateSignPreview(){
- var inp=document.getElementById("customCompanySign");
+var currentSignCode="";
+function companyInputs(){return ["catalogCompanyBar","f_companyBar","customCompanySign"].map(function(id){return document.getElementById(id)}).filter(Boolean)}
+function companyNameValue(){var list=companyInputs();for(var i=0;i<list.length;i++){var v=(list[i].value||"").trim();if(v)return v} return ""}
+function companyIsLeft(){
+ var sel=document.querySelector('input[name="customPosSign"]:checked');
+ if(sel)return sel.value.indexOf("يسار")===0;
+ var f=document.getElementById("f_companyPos");
+ if(f&&f.value.indexOf("يسار")===0)return true;
+ if(f&&(f.value.indexOf("يمين")===0))return false;
+ var c=document.getElementById("catalogCompanyPos");
+ if(c)return c.value.indexOf("يسار")===0;
+ return false;
+}
+function syncCompanyUI(val,isLeft){
+ companyInputs().forEach(function(el){if(el.value!==val)el.value=val});
+ var f=document.getElementById("f_companyPos");
+ if(f){var want=isLeft?"يسار / Gauche":"يمين / Droite";for(var i=0;i<f.options.length;i++){if(f.options[i].value===want){f.selectedIndex=i;break}}}
+ var c=document.getElementById("catalogCompanyPos");
+ if(c){var want2=isLeft?"يسار / Gauche":"يمين / Droite";for(var j=0;j<c.options.length;j++){if(c.options[j].value===want2){c.selectedIndex=j;break}}}
+ document.querySelectorAll('input[name="customPosSign"]').forEach(function(r){r.checked=(r.value.indexOf("يسار")===0)===isLeft});
+}
+function setCompanyBar(dir){
+ var val=(dir||"").trim();
+ var isLeft=companyIsLeft();
+ syncCompanyUI(val,isLeft);
+ applyCompanyBars(val,isLeft);
+}
+function applyCompanyBars(val,isLeft){
  var bar=document.getElementById("signCompanyBar");
  var txt=document.getElementById("signCompanyText");
- if(!inp||!bar||!txt) return;
- var val=(inp.value||"").trim();
- txt.textContent=val;
- bar.style.display=val?"block":"none";
- var sel=document.querySelector('input[name="customPosSign"]:checked');
- var isLeft=sel&&sel.value.indexOf("يسار")===0;
- bar.classList.toggle("left",isLeft);
- bar.classList.toggle("right",!isLeft);
- bar.setAttribute("dir","auto");
+ if(bar&&txt){txt.textContent=val;bar.style.display=val?"block":"none";bar.classList.toggle("left",isLeft);bar.classList.toggle("right",!isLeft);bar.setAttribute("dir","auto")}
+ document.querySelectorAll(".cat-bar").forEach(function(b){
+  var sp=b.querySelector("span")||b;
+  sp.textContent=val;
+  b.style.display=val?"block":"none";
+  b.classList.toggle("left",isLeft);
+  b.classList.toggle("right",!isLeft);
+  b.setAttribute("dir","auto");
+ });
+ if(typeof updateFabPreview==="function") updateFabPreview();
+}
+function updateSignPreview(){var val=companyNameValue();applyCompanyBars(val,companyIsLeft())}
+function codeToImg(code){if(!code)return "";return "catalogue-images/"+String(code).replace("+","plus")+".jpg"}
+function updateFabPreview(){
+ var grid=document.getElementById("fabPreviewGrid");
+ var empty=document.getElementById("fabPreviewEmpty");
+ var dl=document.getElementById("fabPreviewDownload");
+ if(!grid||!empty) return;
+ var val=companyNameValue();
+ var isLeft=companyIsLeft();
+ var items=[];
+ document.querySelectorAll(".fab-row").forEach(function(r){
+  var sel=r.querySelector(".product-select")||r.querySelector("select");
+  var cb=r.querySelector(".pcode");
+  if(sel&&cb){cb.value=sel.value;cb.checked=!!sel.value}
+  if(!cb||!cb.checked)return;
+  var full=cb.value||"";
+  var code=full.split(" ")[0]||"";
+  if(!code)return;
+  var q=r.querySelector(".qty")?r.querySelector(".qty").value||"1":"1";
+  var m=r.querySelector(".material")?r.querySelector(".material").value:"";
+  items.push({code:code,img:codeToImg(code),qty:q,mat:m,full:full});
+ });
+ grid.textContent="";
+ empty.style.display=items.length?"none":"block";
+ if(dl) dl.disabled=!items.length;
+ items.forEach(function(it){
+  var card=document.createElement("div");card.className="fab-prev-item";
+  var media=document.createElement("div");media.className="fab-prev-media";
+  var bar=document.createElement("div");bar.className="company-bar fab-bar "+(isLeft?"left":"right");bar.setAttribute("dir","auto");bar.style.display=val?"block":"none";
+  var sp=document.createElement("span");sp.textContent=val;bar.appendChild(sp);
+  media.appendChild(bar);
+  var img=document.createElement("img");img.src=it.img;img.alt=it.code;img.loading="lazy";
+  media.appendChild(img);
+  card.appendChild(media);
+  var cap=document.createElement("p");cap.textContent=it.code+" x "+it.qty+(it.mat?" - "+it.mat:"");
+  card.appendChild(cap);
+  grid.appendChild(card);
+ });
+ if(items.length&&currentSignCode===""){currentSignCode=items[0].code}
+}
+function downloadSignPreview(code,imgSrc){
+ var name=companyNameValue();
+ var isLeft=companyIsLeft();
+ var img=new Image();
+ img.crossOrigin="anonymous";
+ img.onload=function(){
+  var W=1200,barH=140,H=barH+W;
+  var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  var ctx=cv.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+  if(name){
+   ctx.fillStyle="#0b6b3a";ctx.fillRect(0,0,W,barH);
+   ctx.fillStyle="#ffffff";ctx.font="700 52px Cairo, Inter, Tahoma, sans-serif";
+   ctx.textBaseline="middle";
+   try{ctx.direction="auto"}catch(e){}
+   ctx.save();
+   if(isLeft){ctx.textAlign="left";ctx.fillText(name,36,barH/2)}
+   else{ctx.textAlign="right";ctx.fillText(name,W-36,barH/2)}
+   ctx.restore();
+  }
+  ctx.drawImage(img,0,barH,W,W);
+  cv.toBlob(function(blob){
+   if(!blob)return;
+   var url=URL.createObjectURL(blob);
+   var a=document.createElement("a");a.href=url;a.download=(code||"apercu")+"_apercu.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  },"image/png");
+ };
+ img.onerror=function(){alert(LANG==="ar"?"تعذّر تحميل المعاينة. جرب مرة أخرى.":"Aperçu impossible à charger. Réessayez.")};
+ img.src=imgSrc;
+}
+function initCatalogBars(){
+ document.querySelectorAll("#catalogGrid .prod").forEach(function(card){
+  if(card.querySelector(".cat-bar"))return;
+  var img=card.querySelector("img");
+  if(!img)return;
+  var wrap=document.createElement("div");wrap.className="prod-media";
+  var bar=document.createElement("div");bar.className="company-bar cat-bar right";bar.setAttribute("dir","auto");
+  var sp=document.createElement("span");sp.className="cat-bar-text";bar.appendChild(sp);
+  wrap.appendChild(bar);
+  card.insertBefore(wrap,img);
+  wrap.appendChild(img);
+ });
 }
 document.addEventListener("DOMContentLoaded",function(){
  document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang-btn"));updateFabSummary();filterCatalog();})});setLang((function(){try{return localStorage.getItem('lang')||'ar'}catch(e){return 'ar'}})());
@@ -218,15 +329,23 @@ document.addEventListener("DOMContentLoaded",function(){
    var bd=card.querySelector('.bd'); if(bd){ if(!bd.querySelector('.order-mini')) bd.appendChild(makeMiniControls(card)); bd.appendChild(makeChooseButton(code)); }
   });
  }
+ initCatalogBars();
  injectChooseButtons();
+ updateSignPreview();
  document.querySelectorAll("[data-pack]").forEach(function(b){b.addEventListener("click",function(){applyPack(b.getAttribute("data-pack"));});});
- var cInp=document.getElementById("customCompanySign");
- if(cInp) cInp.addEventListener("input",updateSignPreview);
+ function bindCompanyField(el){ if(!el) return; el.addEventListener("input",function(){ setCompanyBar(el.value); }); }
+ bindCompanyField(document.getElementById("catalogCompanyBar"));
+ bindCompanyField(document.getElementById("f_companyBar"));
+ bindCompanyField(document.getElementById("customCompanySign"));
+ var catPos=document.getElementById("catalogCompanyPos");
+ if(catPos) catPos.addEventListener("change",function(){ syncCompanyUI(companyNameValue(), catPos.value.indexOf("يسار")===0); applyCompanyBars(companyNameValue(), catPos.value.indexOf("يسار")===0); });
  document.querySelectorAll('input[name="customPosSign"]').forEach(function(r){r.addEventListener("change",updateSignPreview);});
- var fBar=document.getElementById("f_companyBar");
- if(fBar) fBar.addEventListener("input",function(){var c=document.getElementById("customCompanySign"); if(c) c.value=fBar.value; updateSignPreview();});
  var fPos=document.getElementById("f_companyPos");
- if(fPos) fPos.addEventListener("change",function(){var wantLeft=fPos.value.indexOf("يسار")===0; document.querySelectorAll('input[name="customPosSign"]').forEach(function(r){r.checked=(r.value.indexOf("يسار")===0)===wantLeft;}); updateSignPreview();});
+ if(fPos) fPos.addEventListener("change",function(){ syncCompanyUI(companyNameValue(), fPos.value.indexOf("يسار")===0); applyCompanyBars(companyNameValue(), fPos.value.indexOf("يسار")===0); });
+ var dlBtn=document.getElementById("signPreviewDownload");
+ if(dlBtn) dlBtn.addEventListener("click",function(){ var big=document.getElementById("signBigImg"); var code=currentSignCode||""; downloadSignPreview(code, big?big.src:codeToImg(code)); });
+ var fabDl=document.getElementById("fabPreviewDownload");
+ if(fabDl) fabDl.addEventListener("click",function(){ var items=document.querySelectorAll("#fabPreviewGrid .fab-prev-item img"); if(items.length) downloadSignPreview(currentSignCode, items[0].src); });
  updateSignPreview();
  // reset button
  var resetBtn=document.getElementById('catalogReset');
@@ -239,7 +358,7 @@ document.addEventListener("DOMContentLoaded",function(){
  var signDlg=document.getElementById('signDialog');
  document.addEventListener('click', function(e){
   var ch=e.target.closest && e.target.closest('.choose-btn');
-  if(ch){ var cc=ch.getAttribute('data-code'); var fb=document.getElementById("f_companyBar"); var ci=document.getElementById("customCompanySign"); if(fb&&ci&&ci.value.trim()){fb.value=ci.value.trim();} var fp=document.getElementById("f_companyPos"); var selPos=document.querySelector('input[name="customPosSign"]:checked'); if(fp&&selPos){fp.value=selPos.value;} if(signDlg && signDlg.open){ signDlg.close(); }
+  if(ch){ var cc=ch.getAttribute('data-code'); if(cc) currentSignCode=cc; syncCompanyUI(companyNameValue(), companyIsLeft()); if(signDlg && signDlg.open){ signDlg.close(); }
    var card4=ch.closest?ch.closest('.prod'):null; var opts=null;
    if(card4){ var sz2=card4.querySelector('.mini-size'), mt2=card4.querySelector('.mini-material'), qv2=card4.querySelector('.mini-qty-val');
      opts={size:sz2?sz2.value:'m', material:mt2?mt2.value:'PVC', qty:qv2?parseInt(qv2.textContent,10)||1:1, cat:card4.getAttribute('data-cat')||''}; }
@@ -248,12 +367,13 @@ document.addEventListener("DOMContentLoaded",function(){
   if(img && signDlg){
    var card=img.closest('.prod'); if(!card) return;
    var code=card.getAttribute('data-code')||'';
+   currentSignCode=code;
    var titleEl=card.querySelector('h3'); var title=titleEl ? titleEl.textContent : code;
    var big=signDlg.querySelector('#signBigImg'); if(big){ big.src=img.src; big.alt=img.alt; }
    var ttl=signDlg.querySelector('#signTitle'); if(ttl) ttl.textContent=code + ' — ' + title;
    var cb=signDlg.querySelector('.choose-btn'); if(cb){ cb.setAttribute('data-code',code); cb.textContent=LANG==='ar'?'اختر هذه اللافتة واطلبها':'Choisir et commander ce panneau'; }
    var pop=signDlg.querySelector('#signDesc'); if(pop){ var p=card.querySelector('p'); pop.textContent=p?p.textContent:''; }
-   var fb2=document.getElementById("f_companyBar"); var ci2=document.getElementById("customCompanySign"); if(ci2&&fb2) ci2.value=fb2.value; updateSignPreview();
+   syncCompanyUI(companyNameValue(), companyIsLeft()); updateSignPreview();
    if(signDlg.showModal) signDlg.showModal();
   }
  });
