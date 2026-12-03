@@ -214,13 +214,13 @@ dialog#orderDialog::backdrop{background:rgba(10,30,20,.55)}
 .custom-opts input[type=checkbox]{width:auto}
 .custom-notes{margin-top:10px}
 .custom-notes label{font-weight:800;margin:8px 0 6px}
-.sign-preview{position:relative;display:inline-block;width:100%}
+.sign-preview{display:flex;flex-direction:column;width:100%;gap:12px}
 .sign-preview img{width:100%}
-.company-bar{display:none;position:absolute;top:10px;max-width:72%;background:rgba(11,107,58,.92);color:#fff;font-weight:800;padding:7px 14px;border-radius:999px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2)}
-.company-bar.left{inset-inline-start:12px}
-.company-bar.right{inset-inline-end:12px}
-html[dir=rtl] .company-bar.left{left:12px;right:auto}
-html[dir=rtl] .company-bar.right{right:12px;left:auto}
+.company-bar{display:none;order:-1;max-width:100%;box-sizing:border-box;background:#0b6b3a;color:#fff;font-weight:800;padding:7px 14px;border-radius:10px;line-height:1.4;overflow-wrap:anywhere;white-space:normal;text-align:start}
+.company-bar.left{align-self:flex-start}
+.company-bar.right{align-self:flex-end}
+html[dir=rtl] .company-bar.left{align-self:flex-end}
+html[dir=rtl] .company-bar.right{align-self:flex-start}
 .customizer{text-align:start;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .customizer label{font-weight:800}
 .customizer input[type=text],.customizer input:not([type]){width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15.5px;font-family:inherit;background:#fcfefd}

@@ -12,7 +12,7 @@ var I18N = {
   errReq:"املأ الاسم والهاتف على الأقل.",
   errPhone:"رقم الهاتف غير صحيح (8 أرقام على الأقل).",
   errFab:"اختر لافتة واحدة على الأقل للصناعة.",
-  product:"المنتج", qty:"الكمية", material:"الخامة", version:"النسخة", dims:"المقاس المطلوب (سم)"
+  product:"المنتج", qty:"الكمية", material:"الخامة", version:"النسخة", dims:"المقاس المطلوب (مع الوحدة)"
  },
  fr: {
   studyTitle:"Demande d'étude", fabTitle:"Demande de fabrication",
@@ -21,7 +21,7 @@ var I18N = {
   errReq:"Remplissez nom et téléphone au minimum.",
   errPhone:"Numéro invalide (8 chiffres min.).",
   errFab:"Choisissez au moins un panneau.",
-  product:"Produit", qty:"Qté", material:"Matière", version:"Version", dims:"Dimension demandée (cm)"
+  product:"Produit", qty:"Qté", material:"Matière", version:"Version", dims:"Dimension demandée (avec unité)"
  }
 };
 var LANG="ar";
@@ -117,13 +117,11 @@ function filterCatalog(){
 function applyPack(key){
  var pack=PACKS[key]; if(!pack) return;
  var wrap=document.getElementById("fabLines"); if(!wrap) return;
- var rows=wrap.querySelectorAll(".fab-row");
- function resetRow(row){if(!row)return;row.querySelectorAll("[id]").forEach(function(el){el.removeAttribute("id")});row.querySelectorAll("label[for]").forEach(function(l){l.removeAttribute("for")});var sel=row.querySelector(".product-select")||row.querySelector("select"),q=row.querySelector(".qty"),m=row.querySelector(".material"),v=row.querySelector(".version"),d=row.querySelector(".dims"),cb=row.querySelector(".pcode");if(sel)sel.selectedIndex=0;if(q)q.value="1";if(m)m.selectedIndex=0;if(v)v.selectedIndex=0;if(d)d.value="";if(cb){cb.value="";cb.checked=false}}
- rows.forEach(resetRow);
- while(wrap.querySelectorAll(".fab-row").length < pack.length){var first=wrap.querySelector(".fab-row");var clone=first.cloneNode(true);String(clone);resetRow(clone);wrap.appendChild(clone);}
- var rows2=wrap.querySelectorAll(".fab-row");
- pack.forEach(function(item,i){
-  var row=rows2[i]; if(!row) return;
+ function resetRow(row){row.querySelectorAll("[id]").forEach(function(el){el.removeAttribute("id")});row.querySelectorAll("label[for]").forEach(function(l){l.removeAttribute("for")});var cb=row.querySelector(".pcode");if(cb){cb.value="";cb.checked=false;}}
+ pack.forEach(function(item){
+  var row=Array.prototype.find.call(wrap.querySelectorAll(".fab-row"),function(r){return !r.querySelector(".pcode").checked;});
+  if(!row){row=wrap.querySelector(".fab-row").cloneNode(true);resetRow(row);wrap.appendChild(row);}
+
   var sel=row.querySelector(".product-select")||row.querySelector("select");
   var found="";
   for(var j=0;j<sel.options.length;j++){ if(sel.options[j].value.indexOf(item.code)===0){found=sel.options[j].value; break;} }
@@ -135,6 +133,7 @@ function applyPack(key){
   var d=row.querySelector(".dims"); if(d) d.value=dimsFor(catFor(item.code),"m");
   [sel,q,m,v,d].forEach(function(el){ if(!el) return; var ev; try{ev=new Event("change",{bubbles:true})}catch(e){ev=document.createEvent("Event");ev.initEvent("change",true,false)} el.dispatchEvent(ev); });
  });
+ wrap.querySelectorAll(".fab-remove").forEach(function(b){b.disabled=wrap.querySelectorAll(".fab-row").length<=1;});
  if(typeof updateFabSummary==="function") updateFabSummary();
  if(typeof updateBasket==="function") updateBasket();
  var fab=document.getElementById("fab"); if(fab) fab.scrollIntoView({behavior:"smooth"});
@@ -172,34 +171,19 @@ document.addEventListener("DOMContentLoaded",function(){
 
  // --- catalogue: choose buttons + sign detail (zoom) ---
  function chooseSign(code, opts){
-  var rows=document.querySelectorAll('.fab-row'); if(!rows.length) return;
-  var done=false;
-  for(var i=0;i<rows.length;i++){
-   var sel=rows[i].querySelector('.product-select')||rows[i].querySelector('select');
-   if(!sel) continue;
-   var val='';
-   for(var j=0;j<sel.options.length;j++){ if(sel.options[j].value.indexOf(code)===0){val=sel.options[j].value; break;} }
-   if(val && !sel.value){ sel.value=val; var ev; try{ev=new Event('change',{bubbles:true})}catch(e){ev=document.createEvent('Event');ev.initEvent('change',true,false)} sel.dispatchEvent(ev); done=true; break; }
-  }
-  if(!done && rows.length){
-   var sel0=rows[0].querySelector('.product-select')||rows[0].querySelector('select');
-   for(var k=0;k<sel0.options.length;k++){ if(sel0.options[k].value.indexOf(code)===0){ sel0.value=sel0.options[k].value; var ev2; try{ev2=new Event('change',{bubbles:true})}catch(e){ev2=document.createEvent('Event');ev2.initEvent('change',true,false)} sel0.dispatchEvent(ev2); break; } }
-  }
-  if(opts){
-   var rows2=document.querySelectorAll('.fab-row');
-   for(var q=0;q<rows2.length;q++){
-    var sel2=rows2[q].querySelector('.product-select')||rows2[q].querySelector('select');
-    if(!sel2||!sel2.value||sel2.value.indexOf(code)!==0) continue;
-    var m2=rows2[q].querySelector('.material'), qq=rows2[q].querySelector('.qty'), v2=rows2[q].querySelector('.version'), d2=rows2[q].querySelector('.dims');
-    if(m2){ for(var a=0;a<m2.options.length;a++){ if(m2.options[a].value===opts.material){ m2.selectedIndex=a; break; } } }
-    if(qq) qq.value=String(Math.max(1,Math.min(999,opts.qty||1)));
-    if(v2) v2.selectedIndex = opts.material==="Plexig + LED" ? 1 : 0;
-    if(d2) d2.value=dimsFor(opts.cat||'', opts.size||'m');
-    [m2,qq,v2,d2].forEach(function(el){ if(!el) return; var ev; try{ev=new Event('change',{bubbles:true})}catch(e){ev=document.createEvent('Event');ev.initEvent('change',true,false)} el.dispatchEvent(ev); });
-    break;
-   }
-   if(typeof updateFabSummary==="function") updateFabSummary(); if(typeof updateBasket==="function") updateBasket();
-  }
+  var wrap=document.getElementById('fabLines'); if(!wrap) return;
+  var row=Array.prototype.find.call(wrap.querySelectorAll('.fab-row'),function(r){return !r.querySelector('.pcode').checked;});
+  if(!row){row=wrap.querySelector('.fab-row').cloneNode(true);resetFabRow(row);wrap.appendChild(row);}
+  var sel=row.querySelector('.product-select')||row.querySelector('select');
+  var op=Array.prototype.find.call(sel.options,function(o){return o.value.indexOf(code)===0;}); if(!op)return;
+  sel.value=op.value;
+  opts=opts||{material:'PVC',qty:1,size:'m',cat:catFor(code)};
+  row.querySelector('.qty').value=String(Math.max(1,Math.min(999,opts.qty||1)));
+  row.querySelector('.material').value=opts.material||'PVC';
+  row.querySelector('.version').selectedIndex=opts.material==='Plexig + LED'?1:0;
+  row.querySelector('.dims').value=dimsFor(opts.cat||catFor(code),opts.size||'m');
+  sel.dispatchEvent(new Event('change',{bubbles:true}));
+  refreshFabButtons();updateFabSummary();updateBasket();
   var fab=document.getElementById('fab'); if(fab){ fab.scrollIntoView({behavior:'smooth'}); var s0=document.querySelector('.fab-row select'); if(s0){ try{s0.focus({preventScroll:true})}catch(e){} } }
  }
  function makeMiniControls(card){
